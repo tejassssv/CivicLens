@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { supabase } from '../services/supabase.js';
 
-export default function AuthPanel({ user }) {
+export default function AuthPanel({ user, authError }) {
   const [mode, setMode] = useState('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -51,18 +51,27 @@ export default function AuthPanel({ user }) {
     return (
       <section className="card auth-bar">
         <div>
-          <span className="badge badge-ok">Authenticated</span>{' '}
-          <strong>{user.email}</strong>
+          <span className="badge badge-ok">
+            {user.is_anonymous ? 'Guest Session' : 'Authenticated'}
+          </span>{' '}
+          <strong>{user.email || `Guest (${user.id.slice(0, 8)})`}</strong>
         </div>
-        <button type="button" className="btn btn-secondary" onClick={handleSignOut} disabled={busy}>
-          Sign out
-        </button>
+        {!user.is_anonymous && (
+          <button type="button" className="btn btn-secondary" onClick={handleSignOut} disabled={busy}>
+            Sign out
+          </button>
+        )}
       </section>
     );
   }
 
   return (
     <section className="card">
+      {authError && (
+        <p className="msg-error" style={{ marginBottom: '0.75rem' }}>
+          Guest sign-in unavailable: {authError} (Enable Anonymous Sign-Ins in Supabase Studio → Authentication → Providers, or sign in below.)
+        </p>
+      )}
       <div className="row-between">
         <h2>{mode === 'signin' ? 'Sign In to Report' : 'Create Citizen Account'}</h2>
         <button

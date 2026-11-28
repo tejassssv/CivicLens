@@ -16,6 +16,7 @@ function upsertReport(list, incoming) {
 export default function App() {
   const [backendStatus, setBackendStatus] = useState('Checking backend…');
   const [user, setUser] = useState(null);
+  const [authError, setAuthError] = useState('');
   const [reports, setReports] = useState([]);
   const [loadingReports, setLoadingReports] = useState(true);
 
@@ -27,13 +28,29 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setUser(data.session?.user ?? null);
+    let active = true;
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (!active) return;
+      if (data.session?.user) {
+        setUser(data.session.user);
+        return;
+      }
+      const { data: anonData, error } = await supabase.auth.signInAnonymously();
+      if (!active) return;
+      if (error) {
+        setAuthError(error.message);
+      } else {
+        setUser(anonData.user ?? anonData.session?.user ?? null);
+      }
     });
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
+      if (session?.user) setAuthError('');
     });
-    return () => sub.subscription.unsubscribe();
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
   }, []);
 
   useEffect(() => {
@@ -81,7 +98,7 @@ export default function App() {
         </div>
         <span className="badge badge-muted">FastAPI: {backendStatus}</span>
       </header>
-      <AuthPanel user={user} />
+      <AuthPanel user={user} authError={authError} />
       <ReportForm user={user} onCreated={(row) => setReports((prev) => upsertReport(prev, row))} />
       <ReportsFeed reports={reports} loading={loadingReports} />
     </main>
