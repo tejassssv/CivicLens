@@ -1,3 +1,254 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+:root {
+  font-family: Inter, system-ui, sans-serif;
+  color: #0f172a;
+  background: #f8fafc;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
 * { box-sizing: border-box; }
-body { margin: 0; font-family: Inter, system-ui, Arial, sans-serif; background: #f5f7fb; color: #172033; }
-.app { max-width: 900px; margin: 10vh auto; padding: 2rem; background: white; border-radius: 16px; box-shadow: 0 8px 30px #17203312; }
+html { min-width: 320px; background: #f8fafc; }
+body { margin: 0; min-width: 320px; min-height: 100vh; background: #f8fafc; }
+#root > div { zoom: var(--ui-scale, 1); }
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+.leaflet-container { font-family: Inter, system-ui, sans-serif; background: #e2e8f0; }
+.leaflet-popup-content-wrapper { border-radius: 12px; box-shadow: 0 12px 32px rgba(15,23,42,.16); }
+.leaflet-popup-content { margin: 10px 12px; }
+
+@keyframes ai-scan {
+  0% { transform: translateY(-100%); opacity: 0; }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translateY(380%); opacity: 0; }
+}
+.ai-scan-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 10;
+  background: linear-gradient(90deg, transparent, #818cf8 15%, #4f46e5 50%, #818cf8 85%, transparent);
+  box-shadow: 0 0 18px rgba(79,70,229,.75), 0 0 42px rgba(129,140,248,.45);
+  animation: ai-scan 1.35s linear infinite;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  background: #0b0f17;
+}
+html[data-theme="dark"] body,
+html[data-theme="dark"] .bg-slate-50 {
+  background-color: #0b0f17 !important;
+}
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] .bg-white\/90 {
+  background-color: #121822 !important;
+}
+html[data-theme="dark"] .bg-slate-100 {
+  background-color: #1a2330 !important;
+}
+html[data-theme="dark"] .bg-slate-50\/60 {
+  background-color: rgba(18, 24, 34, .6) !important;
+}
+html[data-theme="dark"] .bg-indigo-50,
+html[data-theme="dark"] .bg-indigo-50\/60 {
+  background-color: rgba(79, 70, 229, .16) !important;
+}
+html[data-theme="dark"] .bg-blue-50 {
+  background-color: rgba(59, 130, 246, .16) !important;
+}
+html[data-theme="dark"] .bg-amber-50 {
+  background-color: rgba(245, 158, 11, .13) !important;
+}
+html[data-theme="dark"] .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, .13) !important;
+}
+html[data-theme="dark"] .bg-red-50 {
+  background-color: rgba(239, 68, 68, .14) !important;
+}
+html[data-theme="dark"] .border-slate-200,
+html[data-theme="dark"] .border-slate-200\/80 {
+  border-color: #293446 !important;
+}
+html[data-theme="dark"] .border-slate-100 {
+  border-color: rgba(148, 163, 184, .14) !important;
+}
+html[data-theme="dark"] .text-slate-900,
+html[data-theme="dark"] .text-slate-800 {
+  color: #f1f5f9 !important;
+}
+html[data-theme="dark"] .text-slate-700,
+html[data-theme="dark"] .text-slate-600 {
+  color: #cbd5e1 !important;
+}
+html[data-theme="dark"] .text-slate-500,
+html[data-theme="dark"] .text-slate-400 {
+  color: #94a3b8 !important;
+}
+html[data-theme="dark"] .text-indigo-700 {
+  color: #a5b4fc !important;
+}
+html[data-theme="dark"] .text-indigo-600 {
+  color: #a5b4fc !important;
+}
+html[data-theme="dark"] .shadow-sm,
+html[data-theme="dark"] .shadow-lg {
+  --tw-shadow: 0 1px 2px 0 rgb(0 0 0 / .24), 0 1px 3px 0 rgb(0 0 0 / .18);
+  box-shadow: var(--tw-shadow) !important;
+}
+html[data-theme="dark"] input:not([type="file"]),
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  color-scheme: dark;
+  border-color: #334155;
+  background-color: #0f141d;
+  color: #e2e8f0;
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #64748b;
+}
+html[data-theme="dark"] .leaflet-popup-content-wrapper,
+html[data-theme="dark"] .leaflet-popup-tip {
+  color: #e2e8f0;
+  background: #121822;
+  border-color: #334155;
+}
+html[data-theme="dark"] .leaflet-popup-content-wrapper .text-slate-900 {
+  color: #f1f5f9;
+}
+html[data-theme="dark"] .leaflet-popup-content-wrapper .text-slate-600 {
+  color: #cbd5e1;
+}
+
+html[data-theme="colorblind"] .bg-indigo-600 {
+  background-color: #0072b2 !important;
+}
+html[data-theme="colorblind"] .hover\:bg-indigo-700:hover {
+  background-color: #005a8c !important;
+}
+html[data-theme="colorblind"] .text-indigo-600,
+html[data-theme="colorblind"] .text-indigo-700 {
+  color: #005a8c !important;
+}
+html[data-theme="colorblind"] .bg-indigo-50,
+html[data-theme="colorblind"] .bg-indigo-100 {
+  background-color: #e5f3fa !important;
+}
+html[data-theme="colorblind"] .border-indigo-100,
+html[data-theme="colorblind"] .border-indigo-200 {
+  border-color: #8fc9e5 !important;
+}
+html[data-theme="colorblind"] .bg-emerald-500,
+html[data-theme="colorblind"] .bg-emerald-50 {
+  background-color: #009e73 !important;
+}
+html[data-theme="colorblind"] .text-emerald-600,
+html[data-theme="colorblind"] .text-emerald-700 {
+  color: #007a5a !important;
+}
+html[data-theme="colorblind"] .bg-amber-400,
+html[data-theme="colorblind"] .bg-amber-50,
+html[data-theme="colorblind"] .bg-yellow-400,
+html[data-theme="colorblind"] .bg-yellow-50 {
+  background-color: #e69f00 !important;
+}
+html[data-theme="colorblind"] .text-amber-600,
+html[data-theme="colorblind"] .text-amber-700,
+html[data-theme="colorblind"] .text-yellow-700 {
+  color: #805800 !important;
+}
+html[data-theme="colorblind"] .bg-red-50,
+html[data-theme="colorblind"] .bg-orange-500 {
+  background-color: #d55e00 !important;
+}
+html[data-theme="colorblind"] .text-red-700,
+html[data-theme="colorblind"] .text-orange-600 {
+  color: #a84700 !important;
+}
+html[data-theme="colorblind"] button:focus-visible,
+html[data-theme="colorblind"] a:focus-visible,
+html[data-theme="colorblind"] input:focus-visible,
+html[data-theme="colorblind"] select:focus-visible,
+html[data-theme="colorblind"] textarea:focus-visible {
+  outline: 3px solid #0072b2;
+  outline-offset: 2px;
+}
+
+html[data-theme="high-contrast"] {
+  color-scheme: dark;
+  background: #000;
+}
+html[data-theme="high-contrast"] body,
+html[data-theme="high-contrast"] .bg-slate-50,
+html[data-theme="high-contrast"] .bg-white,
+html[data-theme="high-contrast"] .bg-white\/90 {
+  background-color: #000 !important;
+}
+html[data-theme="high-contrast"] .bg-slate-100,
+html[data-theme="high-contrast"] .bg-slate-50\/60 {
+  background-color: #111 !important;
+}
+html[data-theme="high-contrast"] .bg-indigo-50,
+html[data-theme="high-contrast"] .bg-indigo-100 {
+  background-color: #ff0 !important;
+}
+html[data-theme="high-contrast"] .bg-indigo-600 {
+  background-color: #ff0 !important;
+}
+html[data-theme="high-contrast"] .hover\:bg-indigo-700:hover {
+  background-color: #e6e600 !important;
+}
+html[data-theme="high-contrast"] .text-indigo-600,
+html[data-theme="high-contrast"] .text-indigo-700,
+html[data-theme="high-contrast"] .bg-indigo-600,
+html[data-theme="high-contrast"] .bg-indigo-50,
+html[data-theme="high-contrast"] .bg-indigo-100 {
+  color: #000 !important;
+}
+html[data-theme="high-contrast"] .text-slate-900,
+html[data-theme="high-contrast"] .text-slate-800,
+html[data-theme="high-contrast"] .text-slate-700,
+html[data-theme="high-contrast"] .text-slate-600,
+html[data-theme="high-contrast"] .text-slate-500,
+html[data-theme="high-contrast"] .text-slate-400 {
+  color: #fff !important;
+}
+html[data-theme="high-contrast"] .border-slate-200,
+html[data-theme="high-contrast"] .border-slate-200\/80,
+html[data-theme="high-contrast"] .border-slate-100,
+html[data-theme="high-contrast"] .border-white\/10,
+html[data-theme="high-contrast"] .border-white\/15 {
+  border-color: #fff !important;
+}
+html[data-theme="high-contrast"] input:not([type="file"]),
+html[data-theme="high-contrast"] textarea,
+html[data-theme="high-contrast"] select {
+  color-scheme: dark;
+  color: #fff !important;
+  background: #000 !important;
+  border: 2px solid #fff !important;
+}
+html[data-theme="high-contrast"] input::placeholder,
+html[data-theme="high-contrast"] textarea::placeholder {
+  color: #d1d5db !important;
+}
+html[data-theme="high-contrast"] button:focus-visible,
+html[data-theme="high-contrast"] a:focus-visible,
+html[data-theme="high-contrast"] input:focus-visible,
+html[data-theme="high-contrast"] select:focus-visible,
+html[data-theme="high-contrast"] textarea:focus-visible {
+  outline: 3px solid #ff0;
+  outline-offset: 2px;
+}
+html[data-theme="high-contrast"] .leaflet-popup-content-wrapper,
+html[data-theme="high-contrast"] .leaflet-popup-tip {
+  color: #fff;
+  background: #000;
+  border: 2px solid #fff;
+}
