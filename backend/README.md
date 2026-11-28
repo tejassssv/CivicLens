@@ -22,3 +22,7 @@ backend\venv\Scripts\python.exe -m unittest backend.test_backend -v
 ```
 
 See [the API contract](../documentation/api_documentation.md) for request formats and responses.
+
+For Netlify deployment, host the FastAPI backend separately. Set `FRONTEND_URL`
+on the backend to the deployed Netlify site origin so browser requests pass CORS.
+Set the frontend's `VITE_API_URL` in Netlify to the public backend origin.

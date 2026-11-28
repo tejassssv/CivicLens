@@ -15,3 +15,11 @@ By default, Vite proxies `/api/*` to `http://127.0.0.1:8000` and removes the `/a
 For a deployed frontend, set `VITE_API_URL` to the backend origin and configure the backend `FRONTEND_URL` to the deployed frontend origin. Do not put Supabase service-role or admin keys in frontend environment variables.
 
 To update complaint statuses, configure `ADMIN_API_KEY` only in `backend/.env` and enter it in the Admin Dashboard's key field. The key is kept in page memory and sent only with admin status requests.
+
+## Netlify deployment
+
+The repository root contains a `netlify.toml` that builds this frontend from
+`frontend` and publishes its `dist` output. Set Netlify's `VITE_API_URL` to the
+public origin of the separately hosted FastAPI backend. Configure the backend's
+`FRONTEND_URL` to the deployed Netlify site origin. `VITE_API_URL` is public;
+never put Groq, Supabase service-role, or admin keys in frontend settings.
