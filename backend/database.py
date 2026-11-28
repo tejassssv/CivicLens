@@ -6,6 +6,7 @@ import sqlite3
 from pathlib import Path
 from contextlib import contextmanager
 from typing import Any
+from urllib.parse import urlparse
 from uuid import UUID
 
 from dotenv import load_dotenv
@@ -41,6 +42,20 @@ def _credentials() -> tuple[str | None, str | None]:
         raise PersistenceConfigurationError(
             "Set both SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_KEY)."
         )
+    if url:
+        parsed_url = urlparse(url)
+        if parsed_url.scheme not in {"http", "https"} or not parsed_url.netloc:
+            raise PersistenceConfigurationError(
+                "SUPABASE_URL must be the project's API URL, not a dashboard URL."
+            )
+        if (
+            parsed_url.netloc.casefold() in {"supabase.com", "www.supabase.com"}
+            and parsed_url.path.startswith("/dashboard/")
+        ):
+            raise PersistenceConfigurationError(
+                "Use the Supabase project API URL (https://<project-ref>.supabase.co), "
+                "not the dashboard URL."
+            )
     return url, key
 
 

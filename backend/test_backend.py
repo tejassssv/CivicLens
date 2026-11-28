@@ -14,12 +14,13 @@ os.environ["DATABASE_PATH"] = str(Path(_test_directory.name) / "test.sqlite3")
 os.environ["SUPABASE_URL"] = "replace_test"
 os.environ["SUPABASE_KEY"] = "replace_test"
 os.environ["SUPABASE_SERVICE_ROLE_KEY"] = "replace_test"
-os.environ.pop("GEMINI_API_KEY", None)
+os.environ["GROQ_API_KEY"] = "replace_test"
+os.environ["GROQ_MODEL"] = "qwen/qwen3.8-27b"
 os.environ["ADMIN_API_KEY"] = "test-admin-key"
 
 from backend.main import app
 from backend.priority import calculate_priority
-from backend import ai_analysis
+from backend import ai_analysis, database
 
 
 class BackendWorkflowTests(unittest.TestCase):
@@ -132,24 +133,50 @@ class BackendWorkflowTests(unittest.TestCase):
             calculate_priority("Low", 10, 0, 0),
         )
 
-    def test_gemini_result_is_validated_against_analysis_schema(self):
-        response = SimpleNamespace(
-            parsed={
-                "issue_type": "garbage accumulation",
-                "description": "Several waste bags are visible on the sidewalk.",
-                "severity": "medium",
-                "confidence": 0.83,
-                "recommended_action": "Refer the location for municipal inspection.",
+    def test_supabase_dashboard_url_is_rejected_as_api_url(self):
+        with patch.dict(
+            os.environ,
+            {
+                "SUPABASE_URL": "https://supabase.com/dashboard/project/test/database",
+                "SUPABASE_SERVICE_ROLE_KEY": "test-service-role-key",
             },
-            text=None,
+        ):
+            with self.assertRaisesRegex(
+                database.PersistenceConfigurationError, "project API URL"
+            ):
+                database.storage_mode()
+
+    def test_groq_image_request_uses_vision_payload_and_validates_result(self):
+        response = SimpleNamespace(
+            choices=[
+                SimpleNamespace(
+                    message=SimpleNamespace(
+                        content=(
+                            '{"issue_type":"garbage accumulation",'
+                            '"description":"Several waste bags are visible on the sidewalk.",'
+                            '"severity":"medium","confidence":0.83,'
+                            '"recommended_action":"Refer the location for municipal inspection."}'
+                        )
+                    )
+                )
+            ]
         )
+        create_completion = AsyncMock(return_value=response)
         client = SimpleNamespace(
-            aio=SimpleNamespace(
-                models=SimpleNamespace(generate_content=AsyncMock(return_value=response))
+            chat=SimpleNamespace(
+                completions=SimpleNamespace(create=create_completion)
             )
         )
         with patch.object(ai_analysis, "_get_client", return_value=client):
             result = asyncio.run(ai_analysis.analyze_civic_image(b"image", "image/png"))
+        request_call = create_completion.await_args
+        if request_call is None:
+            self.fail("Groq completion was not called.")
+        request = request_call.kwargs
+        self.assertEqual(request["model"], "qwen/qwen3.8-27b")
+        self.assertEqual(request["response_format"], {"type": "json_object"})
+        image_url = request["messages"][1]["content"][1]["image_url"]["url"]
+        self.assertEqual(image_url, "data:image/png;base64,aW1hZ2U=")
         self.assertEqual(result.issue_type, "Garbage Accumulation")
         self.assertEqual(result.severity, "Medium")
 

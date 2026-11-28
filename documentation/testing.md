@@ -4,7 +4,7 @@
 - [x] Backend imports in the documented uvicorn backend.main:app mode
 - [x] GET /health returns healthy with the configured storage mode
 - [x] Image upload rejects unsupported MIME types and mismatched image data
-- [ ] Live Gemini output is schema-validated; run with GEMINI_API_KEY to verify provider integration
+- [ ] Live Groq image output is schema-validated; run with GROQ_API_KEY to verify provider integration
 - [x] Complaint persists and can be retrieved through SQLite
 - [x] Duplicate candidates are flagged, not auto-merged
 - [x] Admin-only status updates require X-Admin-Key

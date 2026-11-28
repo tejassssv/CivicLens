@@ -11,7 +11,7 @@ backend\venv\Scripts\python.exe -m uvicorn backend.main:app --reload
 
 In VS Code, select `backend/venv/Scripts/python.exe` as the Python interpreter. The service uses persistent SQLite and local image storage until Supabase credentials are configured.
 
-Open the API explorer at http://127.0.0.1:8000/docs. Before enabling hosted storage, run `database/schema.sql` in Supabase and set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Set `GEMINI_API_KEY` for image analysis and `ADMIN_API_KEY` for status updates. Never put service-role keys in the frontend or commit `.env`.
+Open the API explorer at http://127.0.0.1:8000/docs. To enable hosted storage, copy the example to `backend\.env`, run `database/schema.sql` in Supabase, and set `SUPABASE_URL` to the project API URL (`https://<project-ref>.supabase.co`) and `SUPABASE_SERVICE_ROLE_KEY` to a server-side key. Do not use the Supabase dashboard URL. Set `GROQ_API_KEY` for image analysis; the default `GROQ_MODEL=qwen/qwen3.8-27b` supports image input and JSON mode. Set `ADMIN_API_KEY` for status updates. Keep `.env` private and never commit service-role keys.
 
 Run backend tests from the repository root:
 
