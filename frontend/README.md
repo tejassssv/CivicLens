@@ -1,12 +1,17 @@
 # Frontend
 
-React + Vite application.
+React + Vite application for the CivicLens REST API.
 
 ## Setup
-```bash
+
+```powershell
 cd frontend
 npm install
 npm run dev
 ```
 
-Create a local `.env` from `.env.example`. Never commit real credentials.
+By default, Vite proxies `/api/*` to `http://127.0.0.1:8000` and removes the `/api` prefix so the frontend and backend route paths stay aligned. Set `CIVICLENS_API_TARGET` in a local `.env` if the backend listens elsewhere.
+
+For a deployed frontend, set `VITE_API_URL` to the backend origin and configure the backend `FRONTEND_URL` to the deployed frontend origin. Do not put Supabase service-role or admin keys in frontend environment variables.
+
+To update complaint statuses, configure `ADMIN_API_KEY` only in `backend/.env` and enter it in the Admin Dashboard's key field. The key is kept in page memory and sent only with admin status requests.

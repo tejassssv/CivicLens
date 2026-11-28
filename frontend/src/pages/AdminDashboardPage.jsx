@@ -6,10 +6,13 @@ import { getComplaints, updateComplaintStatus } from '../services/api.js';
 
 const categoryLabels = {
   pothole: 'Pothole',
+  road_damage: 'Road damage',
   garbage: 'Garbage',
   water_leakage: 'Water leakage',
+  drainage_blockage: 'Drainage blockage',
   streetlight: 'Streetlight',
   damaged_infrastructure: 'Infrastructure',
+  open_manhole: 'Open manhole',
   other: 'Other',
 };
 
@@ -22,6 +25,7 @@ export default function AdminDashboardPage({ highlightedComplaintId, onToast, on
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [adminKey, setAdminKey] = useState('');
 
   async function refresh(filters = {}) {
     setLoading(true);
@@ -75,23 +79,29 @@ export default function AdminDashboardPage({ highlightedComplaintId, onToast, on
     return items;
   }, [complaints, status, category, search, sortBy]);
 
-  const criticalCount = complaints.filter((item) => item.severity >= 4 || item.priority_score >= 60).length;
+  const criticalCount = complaints.filter((item) => item.severity === 'High' || item.priority_score >= 60).length;
   const inProgressCount = complaints.filter((item) => item.status === 'In Progress').length;
   const resolvedCount = complaints.filter((item) => item.status === 'Resolved').length;
   const resolutionRate = complaints.length ? Math.round((resolvedCount / complaints.length) * 100) : 0;
 
   async function changeStatus(id, nextStatus) {
+    if (!adminKey.trim()) {
+      onToast('Enter the admin API key before updating a complaint.');
+      return;
+    }
     const previous = complaints;
     setComplaints((items) => items.map((item) => item.id === id ? { ...item, status: nextStatus } : item));
     setSelected((item) => item?.id === id ? { ...item, status: nextStatus } : item);
     try {
-      const result = await updateComplaintStatus(id, nextStatus);
+      const result = await updateComplaintStatus(id, nextStatus, adminKey.trim());
       setComplaints((items) => items.map((item) => item.id === id ? result.complaint : item));
       onModeChange(result.mode);
       onToast(`Complaint status changed to ${nextStatus}`);
-    } catch {
+    } catch (requestError) {
       setComplaints(previous);
-      onToast('Status update failed');
+      onToast(requestError.response?.status === 401
+        ? 'The admin API key was rejected.'
+        : 'Status update failed.');
     }
   }
 
@@ -118,9 +128,22 @@ export default function AdminDashboardPage({ highlightedComplaintId, onToast, on
 
   return (
     <main className="mx-auto max-w-[1600px] px-4 py-6 lg:px-7">
-      <div className="mb-5">
-        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-indigo-600">Authority Command Center</p>
-        <h1 className="mt-1 font-['Space_Grotesk'] text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Admin Dashboard</h1>
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-indigo-600">Authority Command Center</p>
+          <h1 className="mt-1 font-['Space_Grotesk'] text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Admin Dashboard</h1>
+        </div>
+        <label className="grid gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+          Admin API key
+          <input
+            type="password"
+            autoComplete="off"
+            value={adminKey}
+            onChange={(event) => setAdminKey(event.target.value)}
+            placeholder="Required for status updates"
+            className="h-9 w-56 rounded-lg border border-slate-200 px-3 text-xs font-normal normal-case tracking-normal text-slate-800 outline-none focus:border-indigo-400"
+          />
+        </label>
       </div>
 
       <section className="grid grid-cols-2 gap-3 xl:grid-cols-4">
@@ -142,7 +165,7 @@ export default function AdminDashboardPage({ highlightedComplaintId, onToast, on
       <section className="mt-4 rounded-2xl border border-slate-200/80 bg-white p-3 shadow-sm">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="flex flex-wrap gap-1.5">
-            {['All', 'Submitted', 'Assigned', 'In Progress', 'Resolved'].map((value) => (
+            {['All', 'Submitted', 'Acknowledged', 'In Review', 'In Progress', 'Resolved', 'Rejected'].map((value) => (
               <button key={value} onClick={() => applyStatus(value)} className={`h-9 rounded-lg px-3 text-[10px] font-bold transition ${status === value ? 'bg-indigo-600 text-white shadow-sm' : 'border border-slate-200 bg-white text-slate-600 hover:border-indigo-200'}`}>{value}</button>
             ))}
           </div>

@@ -13,6 +13,8 @@ In VS Code, select `backend/venv/Scripts/python.exe` as the Python interpreter. 
 
 Open the API explorer at http://127.0.0.1:8000/docs. To enable hosted storage, copy the example to `backend\.env`, run `database/schema.sql` in Supabase, and set `SUPABASE_URL` to the project API URL (`https://<project-ref>.supabase.co`) and `SUPABASE_SERVICE_ROLE_KEY` to a server-side key. Do not use the Supabase dashboard URL. Set `GROQ_API_KEY` for image analysis; the default `GROQ_MODEL=qwen/qwen3.8-27b` supports image input and JSON mode. Set `ADMIN_API_KEY` for status updates. Keep `.env` private and never commit service-role keys.
 
+The current REST API uses `public.complaints` and the private `complaint-images` bucket created by `database/schema.sql`. The `backend/0001_civiclens_schema.sql` through `0003_search_rpc.sql` files belong to the older `civic_reports` prototype and are not used by this API; do not treat them as a substitute for `database/schema.sql`.
+
 Run backend tests from the repository root:
 
 ```powershell

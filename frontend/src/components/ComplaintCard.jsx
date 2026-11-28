@@ -3,18 +3,23 @@ import SeverityBadge from './SeverityBadge.jsx';
 
 const categoryLabels = {
   pothole: 'Pothole',
+  road_damage: 'Road damage',
   garbage: 'Garbage',
   water_leakage: 'Water leakage',
+  drainage_blockage: 'Drainage blockage',
   streetlight: 'Streetlight',
   damaged_infrastructure: 'Infrastructure',
+  open_manhole: 'Open manhole',
   other: 'Other',
 };
 
 const statusStyles = {
   Submitted: 'bg-slate-100 text-slate-700',
-  Assigned: 'bg-blue-50 text-blue-700',
+  Acknowledged: 'bg-blue-50 text-blue-700',
+  'In Review': 'bg-violet-50 text-violet-700',
   'In Progress': 'bg-amber-50 text-amber-700',
   Resolved: 'bg-emerald-50 text-emerald-700',
+  Rejected: 'bg-rose-50 text-rose-700',
 };
 
 export default function ComplaintCard({ complaint, selected, highlighted, onSelect, onStatusChange }) {
@@ -66,9 +71,11 @@ export default function ComplaintCard({ complaint, selected, highlighted, onSele
         aria-label={`Update status for complaint ${complaint.id}`}
       >
         <option>Submitted</option>
-        <option>Assigned</option>
+        <option>Acknowledged</option>
+        <option>In Review</option>
         <option>In Progress</option>
         <option>Resolved</option>
+        <option>Rejected</option>
       </select>
     </article>
   );

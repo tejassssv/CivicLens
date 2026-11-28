@@ -24,7 +24,7 @@ export const mockComplaints = [
     latitude: 23.2518,
     longitude: 77.4191,
     image_url: 'https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=900&q=80',
-    status: 'Assigned',
+    status: 'Acknowledged',
     created_at: '2026-11-28T15:18:00+05:30',
   },
   {
@@ -66,7 +66,7 @@ export const mockComplaints = [
     latitude: 23.2742,
     longitude: 77.3987,
     image_url: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=900&q=80',
-    status: 'Assigned',
+    status: 'Acknowledged',
     created_at: '2026-11-26T16:22:00+05:30',
   },
   {

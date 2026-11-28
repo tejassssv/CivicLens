@@ -1,10 +1,23 @@
 import { useMemo, useRef, useState } from 'react';
 import { AlertTriangle, ArrowRight, CheckCircle2, Crosshair, ImagePlus, LoaderCircle, LocateFixed, MapPin, Sparkles, Trash2, Upload } from 'lucide-react';
-import { analyzeImage, uploadImage, createComplaint } from '../services/api.js';
+import {
+  analyzeImage,
+  createComplaint,
+  issueTypeForCategory,
+  severityLabel,
+} from '../services/api.js';
 
 const categories = [
-  ['pothole', 'Pothole'], ['garbage', 'Garbage'], ['water_leakage', 'Water leakage'],
-  ['streetlight', 'Streetlight'], ['damaged_infrastructure', 'Infrastructure'], ['other', 'Other'],
+  ['pothole', 'Pothole'],
+  ['road_damage', 'Road damage'],
+  ['garbage', 'Garbage'],
+  ['garbage_accumulation', 'Garbage accumulation'],
+  ['water_leakage', 'Water leakage'],
+  ['drainage_blockage', 'Drainage blockage'],
+  ['streetlight', 'Streetlight failure'],
+  ['damaged_infrastructure', 'Infrastructure'],
+  ['open_manhole', 'Open manhole'],
+  ['other', 'Other'],
 ];
 
 const presets = [
@@ -92,22 +105,19 @@ export default function ReportIssuePage({ onNavigateAdmin, onToast }) {
     setError('');
     setDuplicate(null);
     try {
-      const upload = await uploadImage(file);
-      const payload = {
-        category,
-        description: description.trim(),
-        severity,
-        priority_score: priority,
-        priority_label: priority >= 80 ? 'Critical' : priority >= 60 ? 'High' : priority >= 40 ? 'Medium' : 'Low',
-        duplicate_count: 0,
-        latitude: Number(latitude),
-        longitude: Number(longitude),
-        image_url: upload.image_url,
-      };
+      const payload = new FormData();
+      payload.append('image', file);
+      payload.append('issue_type', issueTypeForCategory(category));
+      payload.append('description', description.trim());
+      payload.append('severity', severityLabel(severity));
+      payload.append('confidence', String(analysis?.confidence || 0));
+      payload.append('latitude', latitude);
+      payload.append('longitude', longitude);
       const response = await createComplaint(payload);
       setConfirmed(response.complaint);
       if (response.duplicate_detected) {
-        setDuplicate(response.complaint);
+        const duplicateId = response.complaint.possible_duplicates[0];
+        setDuplicate({ ...response.complaint, id: duplicateId });
       } else {
         onToast('Civic report submitted successfully');
       }
@@ -179,7 +189,7 @@ export default function ReportIssuePage({ onNavigateAdmin, onToast }) {
               disabled={!file || analyzing}
               className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 text-sm font-bold text-white shadow-lg shadow-indigo-100 transition hover:from-indigo-700 hover:to-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {analyzing ? <><LoaderCircle size={17} className="animate-spin" />Inspecting infrastructure...</> : <><Sparkles size={17} />Analyze with Gemini Vision</>}
+              {analyzing ? <><LoaderCircle size={17} className="animate-spin" />Inspecting infrastructure...</> : <><Sparkles size={17} />Analyze with Groq Vision</>}
             </button>
           </div>
 
@@ -255,7 +265,7 @@ export default function ReportIssuePage({ onNavigateAdmin, onToast }) {
 
             {duplicate && (
               <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4">
-                <div className="flex items-start gap-2"><AlertTriangle size={18} className="shrink-0 text-amber-600" /><div><strong className="text-xs text-amber-900">Nearby duplicate issue detected!</strong><p className="mt-1 text-[11px] text-amber-800">Your report was merged & priority boosted to {duplicate.priority_score}/100</p></div></div>
+                <div className="flex items-start gap-2"><AlertTriangle size={18} className="shrink-0 text-amber-600" /><div><strong className="text-xs text-amber-900">A possible duplicate was found.</strong><p className="mt-1 text-[11px] text-amber-800">Your report was saved and flagged for review; reports are never merged automatically.</p></div></div>
                 <button onClick={() => onNavigateAdmin(duplicate.id)} className="mt-3 flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-amber-600 text-xs font-bold text-white hover:bg-amber-700">Inspect on Admin Dashboard <ArrowRight size={13} /></button>
               </div>
             )}

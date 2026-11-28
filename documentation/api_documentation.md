@@ -5,6 +5,8 @@ Interactive documentation: `/docs`
 
 By default, the backend uses a persistent local SQLite database and stores uploaded images in `backend/uploads/`. Configure Supabase to use the hosted PostgreSQL table and private Storage bucket instead. `/health` reports the active storage mode.
 
+The FastAPI routes are unprefixed (for example, `/complaints`). During local frontend development, Vite proxies `/api/*` to this backend and removes the `/api` prefix. For a deployed frontend, set `VITE_API_URL` to the backend origin and configure `FRONTEND_URL` on the backend.
+
 ## Endpoints
 
 ### `GET /` and `GET /health`
