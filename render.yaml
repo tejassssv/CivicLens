@@ -13,7 +13,7 @@ services:
       - key: APP_ENV
         value: production
       - key: FRONTEND_URL
-        value: https://civiclens-617.netlify.app
+        value: https://civiclens-617.netlify.app,https://civiclens-tejasv.netlify.app
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY
