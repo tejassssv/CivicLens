@@ -4,6 +4,10 @@ venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+backend/civiclens.db
+backend/civiclens.db-shm
+backend/civiclens.db-wal
+backend/uploads/
 
 # Node
 node_modules/
@@ -13,8 +17,12 @@ dist/
 .env
 .env.*
 !.env.example
+**/supabase/.temp/
 
 # Editors and OS
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Local Netlify folder
+.netlify
