@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from 'react-leaflet';
+import { severityLabel, severityLevel } from '../services/api.js';
 
 const severityColors = {
   1: '#22c55e',
@@ -38,7 +39,8 @@ export default function ComplaintMap({ complaints, selectedComplaint }) {
         <TileLayer attribution="&copy; OpenStreetMap" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
         <MapFlyTo complaint={selectedComplaint} enabled={mapEnabled} />
         {complaints.map((complaint) => {
-          const severity = Math.max(1, Math.min(5, Number(complaint.severity) || 1));
+          const severity = severityLevel(complaint.severity);
+          const displaySeverity = severityLabel(complaint.severity);
           const isSelected = selectedComplaint?.id === complaint.id;
           return (
             <CircleMarker
@@ -58,7 +60,7 @@ export default function ComplaintMap({ complaints, selectedComplaint }) {
                   <strong className="text-xs text-slate-900">{complaint.category.replaceAll('_', ' ')}</strong>
                   <p className="mt-1 text-[11px] leading-4 text-slate-600">{complaint.description}</p>
                   <div className="mt-2 flex flex-wrap gap-1 text-[9px] font-bold">
-                    <span className="rounded bg-slate-100 px-2 py-1">Severity {severity}</span>
+                    <span className="rounded bg-slate-100 px-2 py-1">{displaySeverity} ({severity}/5)</span>
                     <span className="rounded bg-indigo-50 px-2 py-1 text-indigo-700">{complaint.priority_score}/100</span>
                     {complaint.duplicate_count > 0 && <span className="rounded bg-amber-50 px-2 py-1 text-amber-700">+{complaint.duplicate_count} reports</span>}
                   </div>

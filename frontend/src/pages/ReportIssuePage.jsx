@@ -33,7 +33,7 @@ function apiErrorDetail(error) {
   return null;
 }
 
-export default function ReportIssuePage({ onNavigateAdmin, onToast }) {
+export default function ReportIssuePage({ onNavigateAdmin, onToast, onModeChange, onReportSubmitted }) {
   const inputRef = useRef(null);
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState('');
@@ -83,6 +83,7 @@ export default function ReportIssuePage({ onNavigateAdmin, onToast }) {
     setError('');
     try {
       const result = await analyzeImage(file);
+      onModeChange?.(result.mode);
       setAnalysis(result);
       setCategory(result.category || 'other');
       setDescription(result.description || '');
@@ -130,6 +131,7 @@ export default function ReportIssuePage({ onNavigateAdmin, onToast }) {
       payload.append('longitude', longitude);
       const response = await createComplaint(payload);
       setConfirmed(response.complaint);
+      onReportSubmitted?.(response);
       if (response.duplicate_detected) {
         const duplicateId = response.complaint.possible_duplicates[0];
         setDuplicate({ ...response.complaint, id: duplicateId });
@@ -232,6 +234,12 @@ export default function ReportIssuePage({ onNavigateAdmin, onToast }) {
                   <div key={level} className={`h-2 flex-1 rounded-full ${level <= severity ? severity >= 4 ? 'bg-orange-500' : severity === 3 ? 'bg-yellow-400' : 'bg-emerald-500' : 'bg-slate-200'}`} />
                 ))}
               </div>
+              {!analysis.ai_fallback && analysis.recommended_action && (
+                <p className="mt-3 text-xs leading-5 text-slate-700">
+                  <strong className="font-semibold text-slate-900">Recommended action: </strong>
+                  {analysis.recommended_action}
+                </p>
+              )}
             </div>
           )}
         </section>

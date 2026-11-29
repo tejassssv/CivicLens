@@ -16,7 +16,7 @@ const categoryLabels = {
   other: 'Other',
 };
 
-export default function AdminDashboardPage({ highlightedComplaintId, onToast, onModeChange }) {
+export default function AdminDashboardPage({ highlightedComplaintId, onToast, onModeChange, onComplaintsChange }) {
   const [complaints, setComplaints] = useState([]);
   const [selected, setSelected] = useState(null);
   const [status, setStatus] = useState('All');
@@ -30,14 +30,19 @@ export default function AdminDashboardPage({ highlightedComplaintId, onToast, on
   async function refresh(filters = {}) {
     setLoading(true);
     setError('');
+    const nextStatus = filters.status ?? status;
+    const nextCategory = filters.category ?? category;
     try {
       const result = await getComplaints({
-        status: filters.status ?? status,
-        category: filters.category ?? category,
+        status: nextStatus,
+        category: nextCategory,
         sortBy: filters.sortBy ?? sortBy,
       });
       setComplaints(result.complaints);
       onModeChange(result.mode);
+      if (nextStatus === 'All' && nextCategory === 'All') {
+        onComplaintsChange?.(result.complaints);
+      }
       if (highlightedComplaintId) {
         const highlighted = result.complaints.find((item) => item.id === highlightedComplaintId);
         if (highlighted) setSelected(highlighted);
@@ -90,15 +95,20 @@ export default function AdminDashboardPage({ highlightedComplaintId, onToast, on
       return;
     }
     const previous = complaints;
+    const previousSelected = selected;
     setComplaints((items) => items.map((item) => item.id === id ? { ...item, status: nextStatus } : item));
     setSelected((item) => item?.id === id ? { ...item, status: nextStatus } : item);
     try {
       const result = await updateComplaintStatus(id, nextStatus, adminKey.trim());
-      setComplaints((items) => items.map((item) => item.id === id ? result.complaint : item));
+      const updated = complaints.map((item) => item.id === id ? result.complaint : item);
+      setComplaints(updated);
+      setSelected((item) => item?.id === id ? result.complaint : item);
       onModeChange(result.mode);
+      onComplaintsChange?.(status === 'All' && category === 'All' ? updated : null);
       onToast(`Complaint status changed to ${nextStatus}`);
     } catch (requestError) {
       setComplaints(previous);
+      setSelected(previousSelected);
       onToast(requestError.response?.status === 401
         ? 'The admin API key was rejected.'
         : 'Status update failed.');

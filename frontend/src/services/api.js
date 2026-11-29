@@ -2,7 +2,7 @@ import axios from 'axios';
 import { mockComplaints } from './mockData.js';
 
 export const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
-export const api = axios.create({ baseURL: API_BASE_URL, timeout: 8000 });
+export const api = axios.create({ baseURL: API_BASE_URL, timeout: 45000 });
 
 const CATEGORY_TO_ISSUE_TYPE = {
   pothole: 'Pothole',

@@ -125,16 +125,39 @@ export default function App() {
     setMode(nextMode);
   }
 
+  async function handleComplaintsUpdate(items) {
+    if (Array.isArray(items)) {
+      setOpenCount(items.filter((item) => item.status !== 'Resolved').length);
+      return;
+    }
+    const list = await getComplaints();
+    setOpenCount(list.complaints.filter((item) => item.status !== 'Resolved').length);
+    setMode(list.mode);
+  }
+
+  async function handleReportSubmitted(result) {
+    setMode(result.mode);
+    const list = await getComplaints();
+    setOpenCount(list.complaints.filter((item) => item.status !== 'Resolved').length);
+    setMode(list.mode);
+  }
+
   return (
     <div className="min-h-screen bg-slate-50">
       <Navbar activeTab={activeTab} setActiveTab={setActiveTab} openCount={openCount} mode={mode} theme={theme} onThemeChange={setTheme} uiScale={pendingScale ?? uiScale} onUiScaleRequest={requestUiScale} />
       {activeTab === 'report' ? (
-        <ReportIssuePage onNavigateAdmin={navigateToAdmin} onToast={showToast} />
+        <ReportIssuePage
+          onNavigateAdmin={navigateToAdmin}
+          onToast={showToast}
+          onModeChange={handleModeChange}
+          onReportSubmitted={handleReportSubmitted}
+        />
       ) : (
         <AdminDashboardPage
           highlightedComplaintId={highlightedComplaintId}
           onToast={showToast}
           onModeChange={handleModeChange}
+          onComplaintsChange={handleComplaintsUpdate}
         />
       )}
       <Toast toast={toast} onClose={() => setToast(null)} />
