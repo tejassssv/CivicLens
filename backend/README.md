@@ -25,7 +25,9 @@ See [the API contract](../documentation/api_documentation.md) for request format
 
 For Netlify deployment, host the FastAPI backend separately. Set `FRONTEND_URL`
 on the backend to the deployed Netlify site origin so browser requests pass CORS.
-Set the frontend's `VITE_API_URL` in Netlify to the public backend origin.
+The frontend's public `VITE_API_URL` is set in the root `netlify.toml`; update it
+there if the backend URL changes. Do not put Supabase credentials in the
+frontend or Netlify build config.
 
 ## Deploy the backend to Render
 
@@ -38,10 +40,10 @@ values for `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, and
 Render's temporary filesystem. Do not copy secrets into the repository.
 
 After Render finishes deploying, open its service URL and confirm `/health`
-returns HTTP 200 with `"storage": "supabase"`. In Netlify, set the build
-environment variable `VITE_API_URL` to that service's origin, then trigger a
-new production deploy. The Render `FRONTEND_URL` is preconfigured for the
-current Netlify site and must be changed if its domain changes.
+returns HTTP 200 with `"storage": "supabase"`. Then deploy the frontend from
+the repository so Netlify builds it with the configured `VITE_API_URL`. The
+Render `FRONTEND_URL` is preconfigured for the current Netlify site and must be
+changed if its domain changes.
 
 The Blueprint currently uses Render's free plan for a no-cost preview. Free
 web services spin down after inactivity and can take about a minute to wake;

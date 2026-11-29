@@ -4,6 +4,7 @@
   base = "frontend"
   command = "npm run build"
   publish = "dist"
+  environment = { VITE_API_URL = "https://civiclens-api-gefj.onrender.com" }
 
 [[redirects]]
   from = "/api/*"

@@ -213,20 +213,20 @@ export default function ReportIssuePage({ onNavigateAdmin, onToast }) {
 
           {analysis && (
             <div className={`mt-4 rounded-2xl border p-4 ${analysis.ai_fallback ? 'border-amber-200 bg-amber-50' : 'border-indigo-100 bg-indigo-50/60'}`}>
-              {analysis.ai_fallback && <div className="mb-3 flex items-center gap-2 text-xs font-bold text-amber-800"><AlertTriangle size={15} />Manual review mode — edit details below</div>}
+              {analysis.ai_fallback && <div className="mb-3 flex items-center gap-2 text-xs font-bold text-amber-800"><AlertTriangle size={15} />AI analysis unavailable — select the category manually</div>}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500">AI Detection</span>
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500">{analysis.ai_fallback ? 'Selected category' : 'AI Detection'}</span>
                   <strong className="mt-1 block text-sm text-slate-900">{category.replaceAll('_', ' ')}</strong>
                 </div>
                 <div className="text-right">
-                  <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500">Confidence</span>
-                  <strong className="mt-1 block text-sm tabular-nums text-indigo-700">{Math.round((analysis.confidence || 0) * 100)}%</strong>
+                  <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500">{analysis.ai_fallback ? 'AI confidence' : 'Confidence'}</span>
+                  <strong className="mt-1 block text-sm tabular-nums text-indigo-700">{analysis.ai_fallback ? 'Unavailable' : `${Math.round((analysis.confidence || 0) * 100)}%`}</strong>
                 </div>
               </div>
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-white">
+              {!analysis.ai_fallback && <div className="mt-3 h-2 overflow-hidden rounded-full bg-white">
                 <div className="h-full rounded-full bg-indigo-600 transition-all" style={{ width: `${(analysis.confidence || 0) * 100}%` }} />
-              </div>
+              </div>}
               <div className="mt-3 flex gap-1.5">
                 {[1, 2, 3, 4, 5].map((level) => (
                   <div key={level} className={`h-2 flex-1 rounded-full ${level <= severity ? severity >= 4 ? 'bg-orange-500' : severity === 3 ? 'bg-yellow-400' : 'bg-emerald-500' : 'bg-slate-200'}`} />

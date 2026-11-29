@@ -164,11 +164,11 @@ export async function analyzeImage(file) {
   }
   await new Promise((resolve) => setTimeout(resolve, 1200));
   return {
-    issue_type: 'Pothole',
-    category: 'pothole',
-    description: 'Potential road surface damage detected in the uploaded infrastructure image. Verify the location and road hazard before assignment.',
-    severity: 4,
-    confidence: 0.92,
+    issue_type: 'Other',
+    category: 'other',
+    description: '',
+    severity: 'Unknown',
+    confidence: 0,
     ai_fallback: true,
     mode: 'mock',
   };
