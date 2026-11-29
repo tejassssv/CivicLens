@@ -20,6 +20,8 @@ To update complaint statuses, configure `ADMIN_API_KEY` only in `backend/.env` a
 
 The repository root contains a `netlify.toml` that builds this frontend from
 `frontend` and publishes its `dist` output. Set Netlify's `VITE_API_URL` to the
-public origin of the separately hosted FastAPI backend. Configure the backend's
-`FRONTEND_URL` to the deployed Netlify site origin. `VITE_API_URL` is public;
-never put Gemini, Supabase service-role, or admin keys in frontend settings.
+public origin of the Render FastAPI service (for example,
+`https://civiclens-api.onrender.com`) and trigger a new production deploy.
+Configure the backend's `FRONTEND_URL` to the deployed Netlify site origin.
+`VITE_API_URL` is public; never put Gemini, Supabase service-role, or admin
+keys in frontend settings. See `backend/README.md` for Render setup.
