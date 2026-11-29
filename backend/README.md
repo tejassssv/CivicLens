@@ -29,7 +29,7 @@ Set the frontend's `VITE_API_URL` in Netlify to the public backend origin.
 
 ## Deploy the backend to Render
 
-The repository root `render.yaml` defines a Python web service on the `dev`
+The repository root `render.yaml` defines a Python web service on the `main`
 branch. In Render, create a Blueprint from this repository and provide fresh
 values for `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, and
 `ADMIN_API_KEY` when prompted. Use the Supabase project URL only, without
