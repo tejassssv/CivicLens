@@ -193,10 +193,10 @@ async def analyze(image: UploadFile = File(...)):
         except ai_analysis.AIAnalysisUnavailable as exc:
             raise HTTPException(status_code=502, detail=str(exc)) from exc
         except Exception as exc:
-            logger.exception("Groq analysis request failed.")
+            logger.exception("Gemini analysis request failed.")
             raise HTTPException(
                 status_code=502,
-                detail="Groq image analysis failed. Please try again.",
+                detail="Gemini image analysis failed. Please try again.",
             ) from exc
     finally:
         await image.close()
@@ -269,10 +269,10 @@ async def create_complaint(request: Request):
         except ai_analysis.AIAnalysisUnavailable as exc:
             raise HTTPException(status_code=502, detail=str(exc)) from exc
         except Exception as exc:
-            logger.exception("Groq analysis request failed during complaint submission.")
+            logger.exception("Gemini analysis request failed during complaint submission.")
             raise HTTPException(
                 status_code=502,
-                detail="Groq image analysis failed; the complaint was not saved.",
+                detail="Gemini image analysis failed; the complaint was not saved.",
             ) from exc
         issue_type = issue_type or analysis.issue_type
         description = description or analysis.description
@@ -286,11 +286,11 @@ async def create_complaint(request: Request):
         if image_bytes is not None and not ai_analysis.is_configured():
             raise HTTPException(
                 status_code=503,
-                detail="Set GROQ_API_KEY or provide issue_type and description.",
+                detail="Set GEMINI_API_KEY or provide issue_type and description.",
             )
         raise HTTPException(
             status_code=422,
-            detail="Provide issue_type and description, or upload an image with Groq configured.",
+            detail="Provide issue_type and description, or upload an image with Gemini configured.",
         )
 
     complaint_id = uuid4()

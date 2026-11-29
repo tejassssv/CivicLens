@@ -189,7 +189,7 @@ export default function ReportIssuePage({ onNavigateAdmin, onToast }) {
               disabled={!file || analyzing}
               className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 text-sm font-bold text-white shadow-lg shadow-indigo-100 transition hover:from-indigo-700 hover:to-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {analyzing ? <><LoaderCircle size={17} className="animate-spin" />Inspecting infrastructure...</> : <><Sparkles size={17} />Analyze with Groq Vision</>}
+              {analyzing ? <><LoaderCircle size={17} className="animate-spin" />Inspecting infrastructure...</> : <><Sparkles size={17} />Analyze with Gemini Vision</>}
             </button>
           </div>
 

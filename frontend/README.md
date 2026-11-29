@@ -22,4 +22,4 @@ The repository root contains a `netlify.toml` that builds this frontend from
 `frontend` and publishes its `dist` output. Set Netlify's `VITE_API_URL` to the
 public origin of the separately hosted FastAPI backend. Configure the backend's
 `FRONTEND_URL` to the deployed Netlify site origin. `VITE_API_URL` is public;
-never put Groq, Supabase service-role, or admin keys in frontend settings.
+never put Gemini, Supabase service-role, or admin keys in frontend settings.

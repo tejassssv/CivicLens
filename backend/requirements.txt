@@ -3,5 +3,5 @@ uvicorn[standard]
 python-multipart
 pydantic
 python-dotenv
-groq
+google-genai<3.0.0
 supabase

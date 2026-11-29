@@ -14,8 +14,8 @@ os.environ["DATABASE_PATH"] = str(Path(_test_directory.name) / "test.sqlite3")
 os.environ["SUPABASE_URL"] = "replace_test"
 os.environ["SUPABASE_KEY"] = "replace_test"
 os.environ["SUPABASE_SERVICE_ROLE_KEY"] = "replace_test"
-os.environ["GROQ_API_KEY"] = "replace_test"
-os.environ["GROQ_MODEL"] = "qwen/qwen3.8-27b"
+os.environ["GEMINI_API_KEY"] = "replace_test"
+os.environ["GEMINI_MODEL"] = "gemini-3.5-flash-lite"
 os.environ["ADMIN_API_KEY"] = "test-admin-key"
 
 from backend.main import app
@@ -146,39 +146,43 @@ class BackendWorkflowTests(unittest.TestCase):
             ):
                 database.storage_mode()
 
-    def test_groq_image_request_uses_vision_payload_and_validates_result(self):
+    def test_gemini_image_request_uses_vision_payload_and_validates_result(self):
         response = SimpleNamespace(
-            choices=[
-                SimpleNamespace(
-                    message=SimpleNamespace(
-                        content=(
-                            '{"issue_type":"garbage accumulation",'
-                            '"description":"Several waste bags are visible on the sidewalk.",'
-                            '"severity":"medium","confidence":0.83,'
-                            '"recommended_action":"Refer the location for municipal inspection."}'
-                        )
-                    )
-                )
-            ]
+            text=(
+                '{"issue_type":"garbage accumulation",'
+                '"description":"Several waste bags are visible on the sidewalk.",'
+                '"severity":"medium","confidence":0.83,'
+                '"recommended_action":"Refer the location for municipal inspection."}'
+            )
         )
-        create_completion = AsyncMock(return_value=response)
+        generate_content = AsyncMock(return_value=response)
         client = SimpleNamespace(
-            chat=SimpleNamespace(
-                completions=SimpleNamespace(create=create_completion)
+            aio=SimpleNamespace(
+                models=SimpleNamespace(generate_content=generate_content)
             )
         )
         with patch.object(ai_analysis, "_get_client", return_value=client):
             result = asyncio.run(ai_analysis.analyze_civic_image(b"image", "image/png"))
-        request_call = create_completion.await_args
+        request_call = generate_content.await_args
         if request_call is None:
-            self.fail("Groq completion was not called.")
+            self.fail("Gemini generate_content was not called.")
         request = request_call.kwargs
-        self.assertEqual(request["model"], "qwen/qwen3.8-27b")
-        self.assertEqual(request["response_format"], {"type": "json_object"})
-        image_url = request["messages"][1]["content"][1]["image_url"]["url"]
-        self.assertEqual(image_url, "data:image/png;base64,aW1hZ2U=")
+        self.assertEqual(request["model"], "gemini-3.5-flash-lite")
+        self.assertEqual(request["config"].response_mime_type, "application/json")
+        self.assertEqual(request["config"].response_schema, ai_analysis.ComplaintAnalysis)
+        image_part = request["contents"][1]
+        self.assertEqual(image_part.inline_data.mime_type, "image/png")
+        self.assertEqual(image_part.inline_data.data, b"image")
         self.assertEqual(result.issue_type, "Garbage Accumulation")
         self.assertEqual(result.severity, "Medium")
+
+    def test_gemini_requires_api_key(self):
+        with patch.dict(os.environ, {"GEMINI_API_KEY": ""}):
+            self.assertFalse(ai_analysis.is_configured())
+            with self.assertRaisesRegex(
+                ai_analysis.AIAnalysisNotConfigured, "GEMINI_API_KEY"
+            ):
+                ai_analysis._get_client()
 
     def test_openapi_documents_json_and_multipart_complaint_submission(self):
         openapi = self.client.get("/openapi.json").json()
