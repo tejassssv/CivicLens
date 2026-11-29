@@ -1,4 +1,12 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
 [build]
   base = "frontend"
   command = "npm run build"
   publish = "dist"
+
+[[redirects]]
+  from = "/api/*"
+  to = "https://civiclens-api-gefj.onrender.com/:splat"
+  status = 200
+  force = true
