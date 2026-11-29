@@ -564,11 +564,6 @@ We welcome ideas, feedback, and contributions that help make CivicLens more usef
 
 ---
 
-## 📄 License
-
-The project's licensing information will be added once a license has been finalized.
-
----
 
 <p align="center">
   <b>CivicLens AI — Building smarter communities through AI and citizen participation. 🏙️</b>
