@@ -112,6 +112,29 @@ class BackendWorkflowTests(unittest.TestCase):
         self.assertEqual(image_response.status_code, 200)
         self.assertEqual(image_response.content, b"RIFF\x04\x00\x00\x00WEBP")
 
+    def test_submission_does_not_reanalyze_image_when_details_are_provided(self):
+        image = b"\x89PNG\r\n\x1a\nimage"
+        with (
+            patch.object(ai_analysis, "is_configured", return_value=True),
+            patch.object(ai_analysis, "analyze_civic_image", new=AsyncMock()) as analyze,
+        ):
+            response = self.client.post(
+                "/complaints",
+                data={
+                    "issue_type": "Other",
+                    "description": "Check the reported issue.",
+                    "latitude": "23.2599",
+                    "longitude": "77.4126",
+                    "severity": "Medium",
+                    "confidence": "0",
+                },
+                files={"image": ("report.png", image, "image/png")},
+            )
+
+        self.assertEqual(response.status_code, 201, response.text)
+        self.assertEqual(response.json()["issue_type"], "Other")
+        analyze.assert_not_awaited()
+
     def test_duplicate_reports_are_flagged_without_merging(self):
         first = self.client.post("/complaints", json=self.payload).json()
         second_payload = {

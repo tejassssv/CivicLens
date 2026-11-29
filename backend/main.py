@@ -261,7 +261,12 @@ async def create_complaint(request: Request):
     confidence = submission.confidence
     recommended_action = None
 
-    if image_bytes is not None and mime_type is not None and ai_analysis.is_configured():
+    if (
+        image_bytes is not None
+        and mime_type is not None
+        and ai_analysis.is_configured()
+        and (issue_type is None or description is None)
+    ):
         try:
             analysis = await ai_analysis.analyze_civic_image(image_bytes, mime_type)
         except ai_analysis.AIAnalysisNotConfigured as exc:

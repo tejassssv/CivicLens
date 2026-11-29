@@ -50,8 +50,13 @@ export default function ReportIssuePage({ onNavigateAdmin, onToast }) {
   }, [severity, latitude, longitude, category]);
 
   function selectFile(nextFile) {
-    if (!nextFile?.type?.startsWith('image/')) {
-      setError('Please select an image file.');
+    if (!nextFile) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(nextFile.type)) {
+      setError('Choose a JPEG, PNG, or WebP image.');
+      return;
+    }
+    if (nextFile.size > 5 * 1024 * 1024) {
+      setError('The image must be 5 MB or smaller.');
       return;
     }
     setFile(nextFile);
@@ -121,8 +126,16 @@ export default function ReportIssuePage({ onNavigateAdmin, onToast }) {
       } else {
         onToast('Civic report submitted successfully');
       }
-    } catch {
-      setError('Submission failed. The backend did not confirm receipt of this report.');
+    } catch (submitError) {
+      const detail = submitError?.response?.data?.detail;
+      const message = typeof detail === 'string'
+        ? detail
+        : Array.isArray(detail)
+          ? detail.map((item) => item.msg).filter(Boolean).join(' ')
+          : null;
+      setError(message
+        ? `Submission failed: ${message}`
+        : 'Submission failed. The backend did not confirm receipt of this report.');
     } finally {
       setSubmitting(false);
     }
