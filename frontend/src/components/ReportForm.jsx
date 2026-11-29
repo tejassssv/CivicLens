@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { supabase } from '../services/supabase.js';
 
 const CATEGORIES = [
@@ -20,6 +20,7 @@ export default function ReportForm({ user, onCreated }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [statusNote, setStatusNote] = useState('');
+  const fileInputRef = useRef(null);
 
   function handleUseMyLocation() {
     if (!navigator.geolocation) {
@@ -53,8 +54,10 @@ export default function ReportForm({ user, onCreated }) {
 
     try {
       const mediaUrls = [];
-      for (const file of files) {
-        const path = `${user.id}/${Date.now()}-${file.name}`;
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        setStatusNote(`Uploading photo ${i + 1} of ${files.length}…`);
+        const path = `${user.id}/${Date.now()}-${i}-${file.name}`;
         const { error: uploadError } = await supabase.storage
           .from('report-media')
           .upload(path, file, { contentType: file.type || undefined, upsert: false });
@@ -86,6 +89,7 @@ export default function ReportForm({ user, onCreated }) {
       setDescription('');
       setCategory('Other');
       setFiles([]);
+      if (fileInputRef.current) fileInputRef.current.value = '';
       setStatusNote('Report submitted! Waiting for live AI triage…');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to submit report');
@@ -133,15 +137,39 @@ export default function ReportForm({ user, onCreated }) {
               </select>
             </label>
             <label>
-              Photos (optional, max 10 MB each)
+              Photos (optional, max 10 MB each — {files.length} selected)
               <input
+                ref={fileInputRef}
                 type="file"
                 accept="image/jpeg,image/png,image/webp,image/gif"
                 multiple
-                onChange={(e) => setFiles(Array.from(e.target.files || []))}
+                onChange={(e) => {
+                  const picked = Array.from(e.target.files || []);
+                  if (picked.length > 0) {
+                    setFiles((prev) => [...prev, ...picked]);
+                  }
+                  e.target.value = '';
+                }}
               />
             </label>
           </div>
+          {files.length > 0 && (
+            <div className="badges">
+              {files.map((file, idx) => (
+                <span key={`${file.name}-${idx}`} className="badge badge-muted">
+                  {file.name}{' '}
+                  <button
+                    type="button"
+                    className="link-btn"
+                    onClick={() => setFiles((prev) => prev.filter((_, j) => j !== idx))}
+                    aria-label={`Remove ${file.name}`}
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
           <div className="row-3">
             <label>
               Latitude
