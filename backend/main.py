@@ -139,6 +139,7 @@ def _priority_for(record: dict) -> float:
 
 def _response_model(record: dict, public_base_url: str) -> ComplaintResponse:
     response_record = dict(record)
+    response_record.pop("user_id", None)
     response_record["priority_score"] = _priority_for(record)
     try:
         response_record["image_url"] = database.resolve_image_url(

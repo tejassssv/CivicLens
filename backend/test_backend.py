@@ -78,6 +78,30 @@ class BackendWorkflowTests(unittest.TestCase):
         self.assertEqual(stats["total"], 1)
         self.assertEqual(stats["in_progress"], 1)
 
+    def test_complaint_response_omits_supabase_user_id(self):
+        created_at = "2026-11-29T00:00:00+00:00"
+        record = {
+            "id": "00000000-0000-0000-0000-000000000001",
+            **self.payload,
+            "confirmation_count": 0,
+            "priority_score": 0,
+            "status": "Submitted",
+            "image_url": None,
+            "recommended_action": None,
+            "possible_duplicates": [],
+            "created_at": created_at,
+            "updated_at": created_at,
+            "user_id": None,
+        }
+        with (
+            patch.object(database, "get_all_complaints_for_matching", return_value=[]),
+            patch.object(database, "create_complaint", return_value=record),
+        ):
+            response = self.client.post("/complaints", json=self.payload)
+
+        self.assertEqual(response.status_code, 201, response.text)
+        self.assertNotIn("user_id", response.json())
+
     def test_invalid_location_missing_record_and_image_mime(self):
         invalid = self.client.post(
             "/complaints",
