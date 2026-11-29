@@ -26,6 +26,13 @@ const presets = [
  { name: 'Ward 12 Junction', latitude: 23.2742, longitude: 77.3987 },
 ];
 
+function apiErrorDetail(error) {
+  const detail = error?.response?.data?.detail;
+  if (typeof detail === 'string') return detail;
+  if (Array.isArray(detail)) return detail.map((item) => item.msg).filter(Boolean).join(' ');
+  return null;
+}
+
 export default function ReportIssuePage({ onNavigateAdmin, onToast }) {
   const inputRef = useRef(null);
   const [file, setFile] = useState(null);
@@ -80,8 +87,11 @@ export default function ReportIssuePage({ onNavigateAdmin, onToast }) {
       setCategory(result.category || 'other');
       setDescription(result.description || '');
       setSeverity(Number(result.severity) || 3);
-    } catch {
-      setError('AI analysis could not be completed. Edit the complaint details manually.');
+    } catch (analysisError) {
+      const detail = apiErrorDetail(analysisError);
+      setError(detail
+        ? `AI analysis failed: ${detail}`
+        : 'AI analysis could not be completed. Edit the complaint details manually.');
     } finally {
       setAnalyzing(false);
     }
@@ -127,12 +137,7 @@ export default function ReportIssuePage({ onNavigateAdmin, onToast }) {
         onToast('Civic report submitted successfully');
       }
     } catch (submitError) {
-      const detail = submitError?.response?.data?.detail;
-      const message = typeof detail === 'string'
-        ? detail
-        : Array.isArray(detail)
-          ? detail.map((item) => item.msg).filter(Boolean).join(' ')
-          : null;
+      const message = apiErrorDetail(submitError);
       setError(message
         ? `Submission failed: ${message}`
         : 'Submission failed. The backend did not confirm receipt of this report.');

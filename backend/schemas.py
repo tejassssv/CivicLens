@@ -66,6 +66,8 @@ class APIModel(BaseModel):
 
 
 class ComplaintAnalysis(APIModel):
+    model_config = ConfigDict(extra="ignore", str_strip_whitespace=True)
+
     issue_type: IssueType
     description: str = Field(min_length=1, max_length=1000)
     severity: Severity

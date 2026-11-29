@@ -217,6 +217,10 @@ class BackendWorkflowTests(unittest.TestCase):
         self.assertEqual(request["model"], "gemini-3.5-flash-lite")
         self.assertEqual(request["config"].response_mime_type, "application/json")
         self.assertEqual(request["config"].response_schema, ai_analysis.ComplaintAnalysis)
+        self.assertNotIn(
+            "additionalProperties",
+            ai_analysis.ComplaintAnalysis.model_json_schema(),
+        )
         image_part = request["contents"][1]
         self.assertEqual(image_part.inline_data.mime_type, "image/png")
         self.assertEqual(image_part.inline_data.data, b"image")
